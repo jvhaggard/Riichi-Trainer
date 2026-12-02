@@ -271,7 +271,7 @@ export function parseRound(t, roundText, player) {
  * @param {TileCounts} remainingTiles The number of each tile remaining in concealed tiles.
  * @param {ReplayTurn} currentTurn The current turn object.
  */
-function analyzeDiscardSafety(t, playerHand, chosenTile, players, remainingTiles, currentTurn) {
+export function analyzeDiscardSafety(t, playerHand, chosenTile, players, remainingTiles, currentTurn) {
     let riichis = 0;
     let totalSafety = Array(38).fill(0);
 
@@ -310,7 +310,7 @@ function analyzeDiscardSafety(t, playerHand, chosenTile, players, remainingTiles
  * @param {TileCounts} remainingTiles The number of each tile remaining in concealed tiles.
  * @param {ReplayTurn} currentTurn The current turn object.
  */
-function analyzeDiscardEfficiency(t, hand, chosenTile, remainingTiles, currentTurn) {
+export function analyzeDiscardEfficiency(t, hand, chosenTile, remainingTiles, currentTurn) {
     let paddedHand = padHand(hand);
     let shantenFunction = getShantenOffset(hand) > 0 ? calculateStandardShanten : calculateMinimumShanten;
     let ukeire = calculateDiscardUkeire(paddedHand, remainingTiles, shantenFunction);
@@ -329,7 +329,7 @@ function analyzeDiscardEfficiency(t, hand, chosenTile, remainingTiles, currentTu
  * Adds triplets of East wind tiles to an open hand as a hack to make ukeire calculations accurate.
  * @param {TileCounts} hand The hand to pad.
  */
-function padHand(hand) {
+export function padHand(hand) {
     let paddedHand = hand.slice();
     for (let i = 0; i < getShantenOffset(hand); i += 2) {
         paddedHand[31] += 3;

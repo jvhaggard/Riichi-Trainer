@@ -6,6 +6,7 @@ import {
 } from 'reactstrap';
 import * as ParseTenhouReplay from '../scripts/ParseTenhouReplay';
 import * as ParseMajsoulReplay from '../scripts/ParseMajsoulReplay';
+import * as ParseTenhouJsonReplay from '../scripts/ParseTenhouJsonReplay';
 import Hand from '../components/Hand';
 import { convertIndexesToTenhouTiles, convertTilesToAsciiSymbols } from '../scripts/TileConversions';
 import { convertHandToTenhouString } from '../scripts/HandConversions';
@@ -33,6 +34,15 @@ class ReplayAnalysis extends React.Component {
         this.onFileLoaded = this.onFileLoaded.bind(this);
         this.toggleRoundDropdown = this.toggleRoundDropdown.bind(this);
         this.togglePlayerDropdown = this.togglePlayerDropdown.bind(this);
+    }
+
+    /**
+     * Returns the parser for the loaded file's format.
+     */
+    getParser() {
+        if (this.state.json) return ParseTenhouJsonReplay;
+        if (this.state.tenhou) return ParseTenhouReplay;
+        return ParseMajsoulReplay;
     }
 
     onURLChanged() {
@@ -88,9 +98,12 @@ class ReplayAnalysis extends React.Component {
     onFileLoaded(e) {
         let replayText = e.target.result.trim();
         let tenhou = replayText.charAt(0) === "<";
+        let json = replayText.charAt(0) === "{";
         let rounds;
 
-        if (tenhou) {
+        if (json) {
+            rounds = ParseTenhouJsonReplay.parseRounds(replayText);
+        } else if (tenhou) {
             rounds = ParseTenhouReplay.parseRounds(replayText);
         } else {
             rounds = ParseMajsoulReplay.parseRounds(replayText);
@@ -98,6 +111,7 @@ class ReplayAnalysis extends React.Component {
 
         this.setState({
             tenhou: tenhou,
+            json: json,
             text: e.target.result,
             rounds: rounds
         });
@@ -120,11 +134,7 @@ class ReplayAnalysis extends React.Component {
 
         let turns;
 
-        if (this.state.tenhou) {
-            turns = ParseTenhouReplay.parseRound(t, this.state.rounds[index], this.state.player);
-        } else {
-            turns = ParseMajsoulReplay.parseRound(t, this.state.rounds[index], this.state.player);
-        }
+        turns = this.getParser().parseRound(t, this.state.rounds[index], this.state.player);
 
         this.setState({
             turns: turns,
@@ -139,11 +149,7 @@ class ReplayAnalysis extends React.Component {
 
         let turns;
 
-        if (this.state.tenhou) {
-            turns = ParseTenhouReplay.parseRound(t, this.state.rounds[currentRound], index);
-        } else {
-            turns = ParseMajsoulReplay.parseRound(t, this.state.rounds[currentRound], index);
-        }
+        turns = this.getParser().parseRound(t, this.state.rounds[currentRound], index);
 
         this.setState({
             turns: turns,
@@ -158,11 +164,7 @@ class ReplayAnalysis extends React.Component {
 
         let turns;
 
-        if (this.state.tenhou) {
-            turns = ParseTenhouReplay.parseRound(t, this.state.rounds[this.state.currentRound], this.state.player);
-        } else {
-            turns = ParseMajsoulReplay.parseRound(t, this.state.rounds[this.state.currentRound], this.state.player);
-        }
+        turns = this.getParser().parseRound(t, this.state.rounds[this.state.currentRound], this.state.player);
 
         this.setState({
             turns: turns
@@ -202,11 +204,7 @@ class ReplayAnalysis extends React.Component {
         let { t } = this.props;
 
         let roundNames;
-        if (this.state.tenhou) {
-            roundNames = ParseTenhouReplay.parseRoundNames(this.state.rounds);
-        } else {
-            roundNames = ParseMajsoulReplay.parseRoundNames(this.state.rounds);
-        }
+        roundNames = this.getParser().parseRoundNames(this.state.rounds);
 
         if (this.state.rounds.length) {
             roundItems = roundNames.map((roundName, index) => {
@@ -215,11 +213,7 @@ class ReplayAnalysis extends React.Component {
 
             let playerNames;
 
-            if (this.state.tenhou) {
-                playerNames = ParseTenhouReplay.parsePlayers(t, this.state.text);
-            } else {
-                playerNames = ParseMajsoulReplay.parsePlayers(t, this.state.text);
-            }
+            playerNames = this.getParser().parsePlayers(t, this.state.text);
 
             playerItems = playerNames.map((player, index) => {
                 return <DropdownItem disabled={index === this.state.player} onClick={() => this.onPlayerChoice(index)}>{index}: {player}</DropdownItem>
