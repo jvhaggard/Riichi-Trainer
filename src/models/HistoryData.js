@@ -1,5 +1,3 @@
-import LocalizedMessage from "./LocalizedMessage";
-
 export default class HistoryData {
     /**
      * A history object containing just a message.

@@ -83,7 +83,7 @@ class MainMenu extends React.Component {
                     <Row>
                         <Dropdown isOpen={this.state.dropdownOpen} toggle={() => this.toggleDropdown()}>
                             <DropdownToggle caret>
-                                🌐 {t("menu.language")}
+                                <span role="img" aria-label="globe">🌐</span> {t("menu.language")}
                             </DropdownToggle>
                             <DropdownMenu>
                                 <DropdownItem onClick={() => this.changeLanguage("en")}>English</DropdownItem>
