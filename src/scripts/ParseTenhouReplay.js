@@ -1,6 +1,6 @@
 import { ALL_TILES_REMAINING, ROUND_PARAMETERS } from '../Constants';
 import { convertTenhouHandToHand, convertHandToTenhouString } from './HandConversions';
-import { convertTenhouTilesToIndex, getTileAsText, convertIndexesToTenhouTiles } from './TileConversions';
+import { convertTenhouTilesToIndex, convertRedFives, getTileAsText, convertIndexesToTenhouTiles } from './TileConversions';
 import { calculateDiscardUkeire, calculateUkeireFromOnlyHand } from './UkeireCalculator';
 import calculateMinimumShanten, { calculateStandardShanten } from './ShantenCalculator';
 import { evaluateBestDiscard, evaluateDiscardSafety } from './Evaluations';
@@ -316,7 +316,8 @@ export function analyzeDiscardEfficiency(t, hand, chosenTile, remainingTiles, cu
     let ukeire = calculateDiscardUkeire(paddedHand, remainingTiles, shantenFunction);
     paddedHand[chosenTile]--;
 
-    let chosenUkeire = ukeire[chosenTile];
+    // Red fives share their ukeire entry with normal fives, so look up the normal five.
+    let chosenUkeire = ukeire[convertRedFives(chosenTile)];
 
     let shanten = shantenFunction(paddedHand);
     let handUkeire = calculateUkeireFromOnlyHand(paddedHand, ALL_TILES_REMAINING.slice(), shantenFunction).value;

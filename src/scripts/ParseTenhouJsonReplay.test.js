@@ -1,4 +1,7 @@
 import { buildEvents, parseRounds, parsePlayers } from './ParseTenhouJsonReplay';
+import { convertTenhouTilesToIndex } from './TileConversions';
+import { ALL_TILES_REMAINING } from '../Constants';
+import { analyzeDiscardEfficiency } from './ParseTenhouReplay';
 
 // A synthetic round: seat 1 pons seat 0's discard, then seat 2 discards by tsumogiri.
 const round = [
@@ -45,4 +48,27 @@ test('log helpers read the rounds and names', () => {
     const text = JSON.stringify({ name: ['a', 'b', 'c', 'd'], log: [round] });
     expect(parseRounds(text)).toHaveLength(1);
     expect(parsePlayers(null, text)).toEqual(['a', 'b', 'c', 'd']);
+});
+
+describe('tile codes', () => {
+    it('keeps normal fives separate from red fives', () => {
+        // Tenhou ids: 16/52/88 are the red fives, the other copies are normal fives.
+        expect(convertTenhouTilesToIndex([16, 17, 52, 53, 88, 89])).toEqual([0, 5, 10, 15, 20, 25]);
+    });
+});
+
+describe('discard efficiency', () => {
+    it('finds acceptance for discarding a red five', () => {
+        // Hand 2m2m2m 4m4m 0m(red 5m) 7m8m9m with the remaining tiles unknown.
+        let hand = Array(38).fill(0);
+        hand[2] = 3; hand[4] = 2; hand[0] = 1; hand[7] = 1; hand[8] = 1; hand[9] = 1;
+        let remainingTiles = ALL_TILES_REMAINING.slice();
+        let captured = [];
+        let turn = { addEfficiencyMessage: (...args) => captured.push(args) };
+
+        analyzeDiscardEfficiency(t => t, hand, 0, remainingTiles, turn);
+
+        expect(captured.length).toBe(1);
+        expect(captured[0][2].tiles.length).toBeGreaterThan(0);
+    });
 });
