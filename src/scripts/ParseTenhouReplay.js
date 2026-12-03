@@ -1,6 +1,6 @@
 import { ALL_TILES_REMAINING, ROUND_PARAMETERS } from '../Constants';
 import { convertTenhouHandToHand, convertHandToTenhouString } from './HandConversions';
-import { convertTenhouTilesToIndex, getTileAsText, convertIndexesToTenhouTiles } from './TileConversions';
+import { convertTenhouTilesToIndex, convertRedFives, getTileAsText, convertIndexesToTenhouTiles } from './TileConversions';
 import { calculateDiscardUkeire, calculateUkeireFromOnlyHand } from './UkeireCalculator';
 import calculateMinimumShanten, { calculateStandardShanten } from './ShantenCalculator';
 import { evaluateBestDiscard, evaluateDiscardSafety } from './Evaluations';
@@ -271,7 +271,7 @@ export function parseRound(t, roundText, player) {
  * @param {TileCounts} remainingTiles The number of each tile remaining in concealed tiles.
  * @param {ReplayTurn} currentTurn The current turn object.
  */
-function analyzeDiscardSafety(t, playerHand, chosenTile, players, remainingTiles, currentTurn) {
+export function analyzeDiscardSafety(t, playerHand, chosenTile, players, remainingTiles, currentTurn) {
     let riichis = 0;
     let totalSafety = Array(38).fill(0);
 
@@ -310,13 +310,14 @@ function analyzeDiscardSafety(t, playerHand, chosenTile, players, remainingTiles
  * @param {TileCounts} remainingTiles The number of each tile remaining in concealed tiles.
  * @param {ReplayTurn} currentTurn The current turn object.
  */
-function analyzeDiscardEfficiency(t, hand, chosenTile, remainingTiles, currentTurn) {
+export function analyzeDiscardEfficiency(t, hand, chosenTile, remainingTiles, currentTurn) {
     let paddedHand = padHand(hand);
     let shantenFunction = getShantenOffset(hand) > 0 ? calculateStandardShanten : calculateMinimumShanten;
     let ukeire = calculateDiscardUkeire(paddedHand, remainingTiles, shantenFunction);
     paddedHand[chosenTile]--;
 
-    let chosenUkeire = ukeire[chosenTile];
+    // Red fives share their ukeire entry with normal fives, so look up the normal five.
+    let chosenUkeire = ukeire[convertRedFives(chosenTile)];
 
     let shanten = shantenFunction(paddedHand);
     let handUkeire = calculateUkeireFromOnlyHand(paddedHand, ALL_TILES_REMAINING.slice(), shantenFunction).value;
@@ -329,7 +330,7 @@ function analyzeDiscardEfficiency(t, hand, chosenTile, remainingTiles, currentTu
  * Adds triplets of East wind tiles to an open hand as a hack to make ukeire calculations accurate.
  * @param {TileCounts} hand The hand to pad.
  */
-function padHand(hand) {
+export function padHand(hand) {
     let paddedHand = hand.slice();
     for (let i = 0; i < getShantenOffset(hand); i += 2) {
         paddedHand[31] += 3;

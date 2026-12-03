@@ -185,12 +185,9 @@ function convertTenhouTileToIndex(tenhouTile) {
     let base = Math.floor(tenhouTile / 4);
     let index = tenhouToIndexLookup[base];
 
-    // Check for red fives.
-    if (index < 30 && index % 10 === 5) {
-        // If the base index divides evenly into 4, it's a red five.
-        if (base % 4 === 0) {
-            return index - 5;
-        }
+    // Only the first copy of each five (ids 16, 52, 88) is the red five. The other copies are normal fives.
+    if (tenhouTile === 16 || tenhouTile === 52 || tenhouTile === 88) {
+        return index - 5;
     }
 
     return index;
